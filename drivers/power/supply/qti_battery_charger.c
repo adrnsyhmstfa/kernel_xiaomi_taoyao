@@ -2037,17 +2037,14 @@ static int battery_psy_set_prop(struct power_supply *psy,
 {
 	struct battery_chg_dev *bcdev = power_supply_get_drvdata(psy);
 	struct psy_state *pst = &bcdev->psy_list[PSY_TYPE_BATTERY];
-	int prop_id, rc = 0;
-
-	prop_id = get_property_id(pst, prop);
-	if (prop_id < 0)
-		return prop_id;
+	int prop_id = 0;
 
 	switch (prop) {
 	case POWER_SUPPLY_PROP_CHARGE_CONTROL_LIMIT:
 		return battery_psy_set_charge_current(bcdev, pval->intval);
 	case POWER_SUPPLY_PROP_CONSTANT_CHARGE_CURRENT:
-		rc = battery_psy_set_fcc(bcdev, prop_id, pval->intval);
+		prop_id = get_property_id(pst, prop);
+		return battery_psy_set_fcc(bcdev, prop_id, pval->intval);
 		break;
 	default:
 		return -EINVAL;
