@@ -37,6 +37,7 @@
 #include <linux/of_device.h>
 #include <linux/of_gpio.h>
 #include <linux/of_irq.h>
+#include <linux/power_supply.h>
 #include <drm/mi_disp_notifier.h>
 #if defined(CONFIG_FB)
 #include <linux/notifier.h>
@@ -1819,6 +1820,23 @@ static void fts_resume_work(struct work_struct *work)
 }
 
 
+static int fts_get_charging_status(void)
+{
+	struct power_supply *usb_psy;
+	union power_supply_propval val;
+	int rc = 0;
+
+	usb_psy = power_supply_get_by_name("usb");
+	if (usb_psy) {
+		rc = power_supply_get_property(usb_psy, POWER_SUPPLY_PROP_ONLINE, &val);
+		if (!rc)
+			return val.intval;
+	}
+
+	FTS_ERROR("Couldn't get usb online status, rc=%d\n", rc);
+	return 0;
+}
+
 /**
 * @brief Write 1/0 to Touch IC 0x8B register depending on whether it is in charge state
 */
@@ -1840,7 +1858,7 @@ static void fts_power_supply_work(struct work_struct *work)
         pm_stay_awake(ts_data->dev);
 
 #ifdef CONFIG_QGKI_SYSTEM
-        is_usb_exist = !!power_supply_is_system_supplied();
+        is_usb_exist = !!fts_get_charging_status();
 #else
         is_usb_exist = false;
 #endif
