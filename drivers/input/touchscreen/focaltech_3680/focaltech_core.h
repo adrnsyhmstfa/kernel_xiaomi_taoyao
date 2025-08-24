@@ -390,6 +390,5 @@ void fts_irq_enable(void);
 extern int mi_disp_set_fod_queue_work(u32 fod_btn, bool from_touch);
 /* power supply functions*/
 extern int power_supply_reg_notifier(struct notifier_block *nb);
-extern int power_supply_is_system_supplied(void);
 /* power supply functions end*/
 #endif /* __LINUX_FOCALTECH_CORE_H__ */
