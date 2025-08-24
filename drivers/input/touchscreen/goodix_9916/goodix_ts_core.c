@@ -2322,6 +2322,22 @@ static int goodix_generic_noti_callback(struct notifier_block *self,
 	return 0;
 }
 #ifdef CONFIG_TOUCHSCREEN_QGKI_GOODIX
+static int goodix_get_charging_status(void)
+{
+	struct power_supply *usb_psy;
+	union power_supply_propval val;
+	int rc = 0;
+
+	usb_psy = power_supply_get_by_name("usb");
+	if (usb_psy) {
+		rc = power_supply_get_property(usb_psy, POWER_SUPPLY_PROP_ONLINE, &val);
+		if (!rc)
+			return val.intval;
+	}
+
+	ts_err("Couldn't get usb online status, rc=%d\n", rc);
+	return 0;
+}
 static void charger_power_supply_work(struct work_struct *work)
 {
 	struct goodix_ts_core *core_data =
@@ -2333,7 +2349,7 @@ static void charger_power_supply_work(struct work_struct *work)
 		ts_debug("Init stage,forbid changing charger status");
 		return;
 	}
-	charge_status = !!power_supply_is_system_supplied();
+	charge_status = !!goodix_get_charging_status();
 	ts_debug("power supply changed,Power_supply_event:%d", charge_status);
 	if (charge_status != core_data->charger_status || core_data->charger_status < 0) {
 		core_data->charger_status = charge_status;
